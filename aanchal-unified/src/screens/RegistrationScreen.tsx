@@ -2,7 +2,7 @@ import { useState, useCallback } from 'react';
 import { ArrowLeft, ArrowRight, HelpCircle, User, Activity, Check, Info, CreditCard } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import type { UserData } from '../types';
-import { DEFAULT_USER_DATA } from '../types';
+import { DEFAULT_USER_DATA, calculatePregnancyData, savePregnancyData } from '../types';
 
 export default function RegistrationScreen({ onComplete }: { onComplete: () => void }) {
   const [step, setStep] = useState(1);
@@ -57,6 +57,9 @@ export default function RegistrationScreen({ onComplete }: { onComplete: () => v
     setLoading(true);
     setTimeout(() => {
       localStorage.setItem('aanchal_user_data', JSON.stringify(formData));
+      // Calculate and save pregnancy data from LMP
+      const pregData = calculatePregnancyData(formData.lmp, formData.weight);
+      savePregnancyData(pregData);
       setLoading(false);
       onComplete();
     }, 1500);

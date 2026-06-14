@@ -1,7 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Bell, LogOut, Bot, HeartPulse, ClipboardList, IndianRupee, Megaphone, Lightbulb, ChevronDown, Footprints, ArrowRight, Baby } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import type { ModalState, TabState } from '../types';
+import type { ModalState, TabState, UserData, PregnancyData } from '../types';
+import { getStoredUserData, getStoredPregnancyData, getBabySizeText, getTrimesterText } from '../types';
 
 export default function HomeScreen({ 
   onOpenModal, 
@@ -13,11 +14,22 @@ export default function HomeScreen({
   onLogout?: () => void;
 }) {
   const [tipOpen, setTipOpen] = useState(false);
-
   const [isLoaded, setIsLoaded] = useState(false);
+  const [userData, setUserData] = useState<UserData | null>(null);
+  const [pregnancyData, setPregnancyData] = useState<PregnancyData | null>(null);
 
   useEffect(() => {
     setIsLoaded(true);
+    setUserData(getStoredUserData());
+    setPregnancyData(getStoredPregnancyData());
+    
+    // Listen for storage changes to update in real-time
+    const handleStorage = () => {
+      setUserData(getStoredUserData());
+      setPregnancyData(getStoredPregnancyData());
+    };
+    window.addEventListener('storage', handleStorage);
+    return () => window.removeEventListener('storage', handleStorage);
   }, []);
 
   return (
@@ -30,11 +42,11 @@ export default function HomeScreen({
       >
         <div className="flex items-center gap-2">
           <span className="text-xl">👋</span>
-          <h1 className="font-heading font-bold text-xl text-[#690008]">नमस्ते, राखी</h1>
+          <h1 className="font-heading font-bold text-xl text-[#690008]">नमस्ते, {userData?.name?.split(' ')[0] || 'माता'}</h1>
         </div>
         <div className="flex items-center gap-3">
           <div className="bg-white border border-[#e0bfbc] rounded-full px-3 py-1">
-            <span className="text-xs font-medium text-[#484643]">MTR-2026-042</span>
+            <span className="text-xs font-medium text-[#484643]">{pregnancyData?.maternityId || 'MTR-2026-042'}</span>
           </div>
           <button className="text-[#690008] hover:bg-[#f5dddb] p-1.5 rounded-full transition-colors active:scale-95">
             <Bell className="w-5 h-5" />
@@ -65,12 +77,12 @@ export default function HomeScreen({
                 transition={{ delay: 0.3, type: 'spring' }}
                 className="text-[40px] leading-none font-bold text-[#690008] font-heading"
               >
-                28
+                {pregnancyData?.weeks || 28}
               </motion.span>
               <span className="font-heading text-lg font-medium text-[#251817]">सप्ताह की गर्भवती</span>
             </div>
             <div className="mt-2 text-xs text-[#690008] font-bold bg-[#f5dddb] border border-[#e0bfbc] py-1.5 px-3 rounded-full self-start">
-              ईडीडी: १५ सितम्बर २०२६
+              ईडीडी: {pregnancyData?.edd || '15 सितम्बर 2026'}
             </div>
           </div>
           <div className="z-10 relative flex items-center">
@@ -221,11 +233,11 @@ export default function HomeScreen({
           <div className="relative z-10">
             <div className="flex items-center gap-2 mb-2">
               <Baby className="w-5 h-5" />
-              <span className="text-sm font-medium opacity-80">28 सप्ताह - तीसरी तिमाही</span>
+              <span className="text-sm font-medium opacity-80">{pregnancyData?.weeks || 28} सप्ताह - {getTrimesterText(pregnancyData?.weeks || 28)}</span>
             </div>
-            <h3 className="font-heading font-bold text-xl mb-2">आपका शिशु बैंगनी के आकार का है</h3>
+            <h3 className="font-heading font-bold text-xl mb-2">{getBabySizeText(pregnancyData?.weeks || 28).title}</h3>
             <p className="text-sm opacity-80 leading-relaxed">
-              इस सप्ताह आपका शिशु लगभग 37.6 सेंटीमीटर लंबा और 1 किलो वजन का हो सकता है।
+              {getBabySizeText(pregnancyData?.weeks || 28).description}
             </p>
             <button 
               onClick={() => onTabChange('suggestions')}

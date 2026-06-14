@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Lightbulb, BookOpen, AlertTriangle, ChevronRight, X, Info, CheckCircle2, Phone } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
-import type { ModalState } from '../types';
+import type { ModalState, PregnancyData } from '../types';
+import { getStoredPregnancyData, getTrimesterText } from '../types';
 import NutritionDetailModal from '../modals/NutritionDetailModal';
 import DangerSignDetailModal from '../modals/DangerSignDetailModal';
 
@@ -22,9 +23,19 @@ const dangerSigns = [
 ];
 
 export default function SuggestionsScreen({ onOpenModal }: { onOpenModal?: (modal: ModalState) => void }) {
+  const [pregnancyData, setPregnancyData] = useState<PregnancyData | null>(null);
   const [trimester, setTrimester] = useState(3);
   const [nutritionModal, setNutritionModal] = useState<string | null>(null);
   const [dangerSignModal, setDangerSignModal] = useState<string | null>(null);
+
+  useEffect(() => {
+    const data = getStoredPregnancyData();
+    setPregnancyData(data);
+    if (data) {
+      const currentTrimester = data.weeks <= 12 ? 1 : data.weeks <= 27 ? 2 : 3;
+      setTrimester(currentTrimester);
+    }
+  }, []);
 
   const filteredTips = dailyTips.filter(tip => tip.trimester.includes(trimester));
 
@@ -59,7 +70,7 @@ export default function SuggestionsScreen({ onOpenModal }: { onOpenModal?: (moda
               </button>
             ))}
           </div>
-          <p className="text-center text-[#484643] text-[13px] font-medium mt-3">28 सप्ताह - तीसरी तिमाही</p>
+          <p className="text-center text-[#484643] text-[13px] font-medium mt-3">{pregnancyData?.weeks || 28} सप्ताह - {getTrimesterText(pregnancyData?.weeks || 28)}</p>
         </motion.div>
 
         {/* Daily Tip */}
@@ -73,7 +84,7 @@ export default function SuggestionsScreen({ onOpenModal }: { onOpenModal?: (moda
             <div className="flex items-center gap-2 text-[#690008] font-bold text-lg font-heading">
               <Lightbulb size={22} className="fill-current text-[#690008] stroke-2" /> आज का सुझाव
             </div>
-            <span className="bg-[#f5dddb] border border-[#e0bfbc] text-[#690008] text-[11px] font-bold px-2.5 py-1 rounded-full font-heading">तीसरी तिमाही</span>
+            <span className="bg-[#f5dddb] border border-[#e0bfbc] text-[#690008] text-[11px] font-bold px-2.5 py-1 rounded-full font-heading">{getTrimesterText(pregnancyData?.weeks || 28)}</span>
           </div>
           <h3 className="font-bold text-[#251817] text-[17px] mb-2 leading-snug font-heading">आयरन से भरपूर आहार</h3>
           <p className="text-[#484643] text-sm leading-[1.6]">
@@ -176,7 +187,7 @@ export default function SuggestionsScreen({ onOpenModal }: { onOpenModal?: (moda
           <div className="absolute right-[-10%] bottom-[-20%] opacity-10 text-[180px] font-black leading-none pointer-events-none select-none font-heading">9</div>
           <div className="max-w-[55%] relative z-10">
             <h3 className="font-black text-xl mb-2 leading-tight font-heading">शिशु की हलचल गिनें</h3>
-            <p className="text-[13px] text-blue-100/80 leading-relaxed font-medium">तीसरी तिमाही में शिशु की हलचल पर ध्यान देना महत्वपूर्ण है।</p>
+            <p className="text-[13px] text-blue-100/80 leading-relaxed font-medium">{getTrimesterText(pregnancyData?.weeks || 28)} में शिशु की हलचल पर ध्यान देना महत्वपूर्ण है।</p>
           </div>
           <button className="bg-white text-[#1e3a5f] px-5 py-3 rounded-xl font-bold text-sm shadow-md flex items-center gap-2 z-10 shrink-0 font-heading">
             👆 गिनें

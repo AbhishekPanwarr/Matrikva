@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { AnimatePresence } from 'motion/react';
 import type { TabState, ModalState } from './types';
+import { getStoredUserData, getStoredPregnancyData, calculatePregnancyData, savePregnancyData } from './types';
 import HomeScreen from './screens/HomeScreen';
 import PregnancyScreen from './screens/PregnancyScreen';
 import SuggestionsScreen from './screens/SuggestionsScreen';
@@ -33,6 +34,16 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabState>('home');
   
   const [activeModal, setActiveModal] = useState<ModalState | null>(null);
+
+  // Ensure pregnancy data is calculated when user data exists
+  useEffect(() => {
+    const userData = getStoredUserData();
+    const pregnancyData = getStoredPregnancyData();
+    if (userData && !pregnancyData) {
+      const pregData = calculatePregnancyData(userData.lmp, userData.weight);
+      savePregnancyData(pregData);
+    }
+  }, []);
 
   useEffect(() => {
     const handleHash = () => {

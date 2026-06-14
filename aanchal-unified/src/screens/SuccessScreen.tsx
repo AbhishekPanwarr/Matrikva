@@ -1,7 +1,16 @@
+import { useState, useEffect } from 'react';
 import { Calendar, Activity, Share2, CornerDownRight, Home, ArrowRight } from 'lucide-react';
 import { motion } from 'motion/react';
+import { getStoredUserData, getStoredPregnancyData } from '../types';
 
 export default function SuccessScreen({ onHome }: { onHome: () => void }) {
+  const [userData, setUserData] = useState(getStoredUserData());
+  const [pregnancyData, setPregnancyData] = useState(getStoredPregnancyData());
+
+  useEffect(() => {
+    setUserData(getStoredUserData());
+    setPregnancyData(getStoredPregnancyData());
+  }, []);
   return (
     <div className="min-h-[100dvh] bg-[#f5f0eb] font-body relative overflow-hidden flex flex-col justify-between">
       {/* Decorative background elements */}
@@ -47,7 +56,7 @@ export default function SuccessScreen({ onHome }: { onHome: () => void }) {
           <div className="text-center pb-4 border-b border-[#e0bfbc]/30">
             <p className="text-xs text-[#484643] uppercase font-bold tracking-wider mb-2">आपकी मैटरनिटी आईडी</p>
             <div className="bg-white inline-block px-4 py-2 rounded-lg border border-[#e0bfbc]/30">
-              <p className="text-2xl font-black tracking-wider text-[#690008] font-heading">MTR-2026-042</p>
+              <p className="text-2xl font-black tracking-wider text-[#690008] font-heading">{pregnancyData?.maternityId || 'MTR-2026-042'}</p>
             </div>
           </div>
 
@@ -57,14 +66,14 @@ export default function SuccessScreen({ onHome }: { onHome: () => void }) {
                 <Calendar className="w-3.5 h-3.5" />
                 <span className="text-[11px] font-bold">संभावित तिथि (EDD)</span>
               </div>
-              <p className="text-sm font-bold text-[#251817] mt-1">15 सितम्बर 2026</p>
+              <p className="text-sm font-bold text-[#251817] mt-1">{pregnancyData?.edd || '15 सितम्बर 2026'}</p>
             </div>
             <div className="bg-[#f5f0eb] p-3 rounded-xl border border-[#e0bfbc]/20">
               <div className="flex items-center gap-1 text-[#484643] mb-1">
                 <Activity className="w-3.5 h-3.5" />
                 <span className="text-[11px] font-bold">अगला ANC चेकअप</span>
               </div>
-              <p className="text-sm font-bold text-[#251817] mt-1">22 मई 2026</p>
+              <p className="text-sm font-bold text-[#251817] mt-1">{pregnancyData?.nextAncDate || '22 मई 2026'}</p>
             </div>
           </div>
 
