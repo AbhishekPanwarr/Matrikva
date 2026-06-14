@@ -6,4 +6,4 @@ cmds = ["cd aanchal-unified && npm install"]
 cmds = ["cd aanchal-unified && npm run build"]
 
 [start]
-cmd = "cd aanchal-unified && npx serve dist -p ${PORT:-5000} -s"
+cmd = "cd aanchal-unified && npx serve dist -l ${PORT:-8080} -s"
