@@ -1,0 +1,6 @@
+{
+  "name": "Aanchal - Matritva Suraksha",
+  "description": "A comprehensive maternal health tracking app for pregnant women, featuring registration, ANC tracking, birth planning, government schemes, emergency support, and mental health screening.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
