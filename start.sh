@@ -4,4 +4,5 @@ set -e
 cd aanchal-unified
 npm install
 npm run build
-npx serve dist -p "${PORT:-5000}" -s
+# Use Railway's PORT env var, fallback to 8080
+npx serve dist -l "${PORT:-8080}" -s
