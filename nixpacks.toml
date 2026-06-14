@@ -1,9 +1,9 @@
 [phases.setup]
 nixPkgs = ["nodejs_20", "npm-9"]
-cmds = ["cd aanchal-unified && npm install"]
+cmds = ["npm install --omit=dev"]
 
 [phases.build]
-cmds = ["cd aanchal-unified && npm run build"]
+cmds = ["cd aanchal-unified && npm install --omit=dev && npm run build"]
 
 [start]
 cmd = "cd aanchal-unified && npx serve dist -l ${PORT:-8080} -s"
