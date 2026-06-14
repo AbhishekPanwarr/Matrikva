@@ -1,0 +1,12 @@
+{
+  "name": "matrikva",
+  "private": true,
+  "version": "0.0.0",
+  "scripts": {
+    "build": "cd aanchal-unified && npm install && npm run build",
+    "start": "cd aanchal-unified && npx serve dist -p ${PORT:-5000} -s"
+  },
+  "devDependencies": {
+    "serve": "^14.2.0"
+  }
+}
